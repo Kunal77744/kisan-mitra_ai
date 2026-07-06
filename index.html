@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KisanMitra AI &mdash; Farm Decision Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #2C5F2D;
+    --forest-dark: #1B3A1C;
+    --moss: #97BC62;
+    --moss-light: #E3EFD3;
+    --gold: #E8A33D;
+    --gold-dark: #C97F1E;
+    --alert: #C0392B;
+    --cream: #FAF8F3;
+    --paper: #FFFFFF;
+    --ink: #1A1F16;
+    --ink-soft: #5B6558;
+    --line: #E2E2D8;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  ::selection { background: var(--moss); color: var(--forest-dark); }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 32px; background: var(--forest-dark); color: white;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--moss), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif; font-weight: 700; color: var(--forest-dark);
+  }
+  .brand-name { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .brand-tag { font-size: 11px; color: #C9D9C3; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  nav.tabs { display: flex; gap: 4px; background: #EFECE3; padding: 6px; border-radius: 999px; margin: 0 auto; }
+  nav.tabs button {
+    border: none; background: transparent; padding: 9px 18px; border-radius: 999px;
+    font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
+    cursor: pointer; transition: all .15s ease;
+  }
+  nav.tabs button.active { background: var(--forest); color: white; }
+  nav.tabs button:hover:not(.active) { color: var(--ink); }
+
+  .plot-picker { display: flex; align-items: center; gap: 8px; }
+  .plot-picker select {
+    font-family: 'Inter', sans-serif; font-size: 13px; padding: 7px 10px; border-radius: 8px;
+    border: 1px solid #3d5a3e; background: #24421f; color: white;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 32px; }
+  .view { display: none; animation: fadeIn .25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to {opacity: 1; transform: none;} }
+
+  .page-head { margin-bottom: 26px; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--forest); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+  h1.page-title { font-family: 'Fraunces', serif; font-size: 32px; margin: 0 0 6px; color: var(--forest-dark); }
+  .page-sub { color: var(--ink-soft); font-size: 14.5px; max-width: 640px; line-height: 1.5; }
+
+  .banner-demo {
+    background: #FFF7E8; border: 1px solid #F0DDB0; color: #7A5A16;
+    font-size: 12.5px; padding: 10px 16px; border-radius: 10px; margin-bottom: 24px;
+    display: flex; gap: 8px; align-items: center;
+  }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; position: relative; overflow: hidden;
+  }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
+  .card.irrigation::before { background: var(--moss); }
+  .card.pest::before { background: var(--forest); }
+  .card.price::before { background: var(--gold); }
+  .card-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); font-weight: 600; margin-bottom: 8px; }
+  .card-headline { font-family: 'Fraunces', serif; font-size: 21px; font-weight: 600; margin: 0 0 8px; color: var(--ink); }
+  .card-detail { font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-top: 12px; }
+  .pill.low { background: var(--moss-light); color: var(--forest-dark); }
+  .pill.watch { background: #FCEBCB; color: var(--gold-dark); }
+  .pill.urgent { background: #FADBD8; color: var(--alert); }
+
+  .meter { height: 8px; background: #EEF3E6; border-radius: 999px; overflow: hidden; margin-top: 14px; }
+  .meter > span { display: block; height: 100%; background: var(--forest); border-radius: 999px; }
+
+  .section-title { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 600; margin: 34px 0 14px; color: var(--forest-dark); }
+
+  .price-chart { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 14px 6px 0; border-bottom: 1px solid var(--line); }
+  .price-chart .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .price-chart .bar { width: 100%; background: linear-gradient(180deg, var(--gold), var(--moss)); border-radius: 6px 6px 0 0; }
+  .price-chart .bar-label { font-size: 10.5px; color: var(--ink-soft); }
+
+  /* Chat view */
+  .chat-shell { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+  .chat-side { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; height: fit-content; }
+  .chat-side h3 { font-family: 'Fraunces', serif; font-size: 15px; margin: 0 0 10px; }
+  .chat-side .field { margin-bottom: 12px; }
+  .chat-side label { display: block; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 4px; font-weight: 600; }
+  .chat-side input, .chat-side select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-family: 'Inter', sans-serif;
+  }
+  .chat-side .hint { font-size: 11px; color: var(--ink-soft); margin-top: 6px; line-height: 1.5; }
+  .chat-side a { color: var(--forest); }
+
+  .chat-window { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; height: 560px; }
+  .chat-log { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 78%; padding: 11px 15px; border-radius: 14px; font-size: 13.8px; line-height: 1.5; }
+  .msg.user { align-self: flex-end; background: var(--forest); color: white; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: var(--moss-light); color: var(--ink); border-bottom-left-radius: 4px; white-space: pre-wrap; }
+  .msg.system { align-self: center; font-size: 12px; color: var(--ink-soft); background: none; }
+  .chat-input-row { display: flex; gap: 10px; padding: 16px; border-top: 1px solid var(--line); }
+  .chat-input-row input {
+    flex: 1; padding: 12px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-family: 'Inter', sans-serif;
+  }
+  .chat-input-row button {
+    background: var(--forest); color: white; border: none; padding: 0 22px; border-radius: 999px;
+    font-weight: 600; font-size: 13.5px; cursor: pointer;
+  }
+  .chat-input-row button:disabled { opacity: .5; cursor: not-allowed; }
+  .suggestion-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px 14px; }
+  .suggestion-row button {
+    background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+    font-size: 12px; cursor: pointer; color: var(--ink-soft);
+  }
+  .suggestion-row button:hover { border-color: var(--forest); color: var(--forest); }
+
+  /* Dashboard view */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 26px; }
+  .stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .stat .num { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; color: var(--forest-dark); }
+  .stat .lbl { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+  .dash-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+  .heatmap-card, .list-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .heatmap { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-top: 14px; }
+  .heat-cell { aspect-ratio: 1; border-radius: 5px; cursor: default; }
+  .legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--ink-soft); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  table.plots { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  table.plots th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--ink-soft); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  table.plots td { padding: 9px 8px; border-bottom: 1px solid #F0F0EA; }
+  .status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+  footer { text-align: center; padding: 30px; font-size: 12px; color: var(--ink-soft); }
+
+  @media (max-width: 860px) {
+    .grid3, .dash-grid, .chat-shell, .stat-row { grid-template-columns: 1fr; }
+    nav.tabs { display: none; }
+    .topbar { flex-wrap: wrap; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">K</div>
+    <div>
+      <div class="brand-name">KisanMitra AI</div>
+      <div class="brand-tag">Farm Decision Intelligence</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-view="home">Home</button>
+    <button class="tab-btn" data-view="chat">Ask Assistant</button>
+    <button class="tab-btn" data-view="dashboard">Officer Dashboard</button>
+    <button class="tab-btn" data-view="settings">Settings</button>
+  </nav>
+  <div class="plot-picker">
+    <select id="plotSelect"></select>
+  </div>
+</div>
+
+<main>
+
+  <!-- HOME VIEW -->
+  <section class="view active" id="view-home">
+    <div class="page-head">
+      <div class="eyebrow">Today's advisory</div>
+      <h1 class="page-title" id="home-plot-title">Plot A-214, Nashik</h1>
+      <p class="page-sub">Fused from live weather forecast, soil-moisture sensors, satellite crop-health imagery, and mandi price feeds &mdash; recomputed daily.</p>
+    </div>
+
+    <div class="banner-demo">
+      &#9888;&#65039; Demo data: weather, soil-moisture and NDVI values below are simulated for this prototype. The mandi price series uses a realistic sample of Agmarknet-style records. Swap in the live APIs listed in the README to go to production.
+    </div>
+
+    <div class="grid3" id="advisory-cards"></div>
+
+    <div class="section-title">7-day mandi price outlook &mdash; nearest mandi</div>
+    <div class="card" style="padding:22px 22px 6px;">
+      <div class="price-chart" id="priceChart"></div>
+    </div>
+  </section>
+
+  <!-- CHAT VIEW -->
+  <section class="view" id="view-chat">
+    <div class="page-head">
+      <div class="eyebrow">Gemini-powered</div>
+      <h1 class="page-title">Ask KisanMitra</h1>
+      <p class="page-sub">Ask in Hindi, English, or Hinglish. The assistant answers using today's advisory data for the selected plot.</p>
+    </div>
+    <div class="chat-shell">
+      <div class="chat-side">
+        <h3>Gemini API key</h3>
+        <div class="field">
+          <label>API key (stored only in your browser)</label>
+          <input type="password" id="apiKeyInput" placeholder="AIza..." />
+        </div>
+        <div class="hint">
+          Free key: visit <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>, sign in, click "Create API key". Free tier is enough for a demo.
+          The key is saved only in this browser's local storage &mdash; it is never sent anywhere except directly to Google's API.
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>Model</label>
+          <select id="modelSelect">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (recommended)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+      </div>
+      <div class="chat-window">
+        <div class="chat-log" id="chatLog">
+          <div class="msg system">Assistant grounded on Plot A-214's live advisory data. Add your API key to start.</div>
+        </div>
+        <div class="suggestion-row">
+          <button class="suggestion">Kya aaj paani dena chahiye?</button>
+          <button class="suggestion">Is there any pest risk this week?</button>
+          <button class="suggestion">Best mandi to sell this week?</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Type your question..." />
+          <button id="sendBtn">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section class="view" id="view-dashboard">
+    <div class="page-head">
+      <div class="eyebrow">KVK officer view</div>
+      <h1 class="page-title">Nashik Rural Block &mdash; Overview</h1>
+      <p class="page-sub">Aggregated, GPU-accelerated risk scoring across every monitored plot in the block, refreshed daily.</p>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="num">2,340</div><div class="lbl">Plots monitored</div></div>
+      <div class="stat"><div class="num">186</div><div class="lbl">Active alerts</div></div>
+      <div class="stat"><div class="num">42 min</div><div class="lbl">Avg. refresh time (RAPIDS)</div></div>
+      <div class="stat"><div class="num">6.1 hrs</div><div class="lbl">Same job on CPU/pandas</div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="heatmap-card">
+        <div class="section-title" style="margin-top:0;">Plot-level risk heatmap</div>
+        <div class="heatmap" id="heatmap"></div>
+        <div class="legend">
+          <span><span class="dot" style="background:#97BC62"></span>Low risk</span>
+          <span><span class="dot" style="background:#E8A33D"></span>Watch</span>
+          <span><span class="dot" style="background:#C0392B"></span>Urgent</span>
+        </div>
+      </div>
+      <div class="list-card">
+        <div class="section-title" style="margin-top:0;">Priority visits today</div>
+        <table class="plots" id="plotsTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS VIEW -->
+  <section class="view" id="view-settings">
+    <div class="page-head">
+      <div class="eyebrow">Configuration</div>
+      <h1 class="page-title">Settings &amp; data sources</h1>
+      <p class="page-sub">This prototype ships with realistic sample data so it works out of the box. Replace each source below to move to production.</p>
+    </div>
+    <table class="plots">
+      <tr><th>Layer</th><th>Demo (this build)</th><th>Production swap-in</th></tr>
+      <tr><td>Weather</td><td>Simulated 5-day forecast</td><td>IMD / OpenWeather API</td></tr>
+      <tr><td>Soil moisture</td><td>Simulated sensor reading</td><td>IoT soil sensor network</td></tr>
+      <tr><td>Crop health</td><td>Simulated NDVI stress index</td><td>Sentinel-2 via Google Earth Engine</td></tr>
+      <tr><td>Mandi prices</td><td>Sample Agmarknet-style CSV</td><td>Live Agmarknet / eNAM API</td></tr>
+      <tr><td>Chat assistant</td><td>Live Gemini API (your key)</td><td>Gemini via Vertex AI + RAG over advisories</td></tr>
+      <tr><td>Acceleration</td><td>See <code>/notebook</code> RAPIDS benchmark</td><td>NVIDIA RAPIDS on GPU-backed Cloud Run / GKE</td></tr>
+    </table>
+  </section>
+
+</main>
+
+<footer>KisanMitra AI &mdash; hackathon prototype &middot; Gen AI Academy APAC Edition &middot; Team KD_ByteBuster</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
